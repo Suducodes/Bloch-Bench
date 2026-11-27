@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bloch Bench · one qubit, as an instrument</title>
+  <meta name="description" content="An interactive Bloch sphere built as a precision instrument: gates as rotations, real drive pulses, T1/T2 decay, spin echo and measurement statistics, all from one tested physics core.">
+  <meta name="theme-color" content="#0d1216">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1216'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23e2b457' stroke-width='1.6'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='3.2' fill='none' stroke='%23e2b457' stroke-width='1.2' stroke-dasharray='2 1.6'/%3E%3Cpath d='M16 16 21 8.5' stroke='%23f3d38e' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='8.5' r='1.8' fill='%23f3d38e'/%3E%3C/svg%3E">
+  <style>html,body{background:#0d1216;margin:0}.preload *,.preload *::before,.preload *::after{transition:none!important;animation:none!important}#model,#tasks{visibility:hidden}</style>
+  <script type="module" crossorigin src="./assets/index-CfbnHZJq.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-DOl4dQpd.js">
+  <link rel="modulepreload" crossorigin href="./assets/frame-C7xkUCs8.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-B8OL_eAd.css">
+</head>
+<body data-mode="gates" class="preload">
+  <div id="stage"></div>
+
+  <header class="brand">
+    <div class="brand-row"><span>B-1 · one qubit</span><i></i><span id="brand-tag">ideal gates</span></div>
+    <h1>Bloch Bench <span id="mode-name">Gates</span></h1>
+    <p class="brand-meta" id="brand-meta">—</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Mode">
+    <button role="tab" data-mode="gates"><b>Gates</b><small>rotations</small></button>
+    <button role="tab" data-mode="pulses"><b>Pulses</b><small>how gates are made</small></button>
+    <button role="tab" data-mode="noise"><b>Noise</b><small>decay and echo</small></button>
+  </nav>
+
+  <aside class="index panel" aria-label="Controls">
+    <div class="panel-head"><span id="ctl-title">Controls</span><span class="mono" id="ctl-tag">drag the needle</span></div>
+    <div id="controls"></div>
+  </aside>
+
+  <section class="readout panel" aria-live="polite">
+    <div class="ro-ket" id="ro-ket"></div>
+    <div class="ro-grid" id="ro-grid"></div>
+    <p id="story"></p>
+  </section>
+
+  <aside class="inst panel" aria-label="Instruments">
+    <div class="panel-head"><span>Instruments</span><span class="mono">drag to probe</span></div>
+    <div class="plot"><h5><span>Bloch components</span><em>live</em></h5><div class="cv" id="p-time"></div></div>
+    <div class="plot pulses-only"><h5><span id="t-rabi">Rabi · P(1) vs pulse length</span></h5><div class="cv" id="p-rabi"></div></div>
+    <div class="plot not-gates"><h5><span id="t-ramsey">Ramsey · P(1) vs wait</span></h5><div class="cv" id="p-ramsey"></div></div>
+    <div class="plot" id="measure"></div>
+  </aside>
+
+  <div class="seq panel" aria-label="Program">
+    <button class="pp" id="btn-play" aria-label="Play"><svg viewBox="0 0 16 16"><path class="i-play" d="M4.5 2.8v10.4L13 8z"/><path class="i-pause" d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z"/></svg></button>
+    <div class="seq-main">
+      <div class="seq-chips" id="chips"></div>
+      <div class="seq-track"><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Scrub the program"><span id="t-read" class="mono"></span></div>
+    </div>
+    <button class="seq-x" id="btn-clear" title="Keep the state, clear the program">Clear</button>
+  </div>
+
+  <div class="toolbar panel" role="toolbar" aria-label="View controls">
+    <button class="tb" id="btn-figure"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3" stroke-dasharray="1.6 1.4"/><path d="M8 8l2.5-4"/></svg>Figure</button>
+    <span class="tb-sep"></span>
+    <button class="tb on" id="btn-labels"><svg viewBox="0 0 16 16"><path d="M2 3h8l4 5-4 5H2z"/></svg>Labels</button>
+    <button class="tb on" id="btn-angles"><svg viewBox="0 0 16 16"><path d="M3 13L13 3M3 13h10"/><path d="M8 13a5 5 0 0 0-1.5-3.5"/></svg>Angles</button>
+    <button class="tb on" id="btn-trace"><svg viewBox="0 0 16 16"><path d="M2 12c3 0 3-8 6-8s3 8 6 8"/></svg>Trace</button>
+    <button class="tb" id="btn-reset"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3"/></svg>View</button>
+    <span class="tb-sep"></span>
+    <button class="tb" id="btn-tasks"><svg viewBox="0 0 16 16"><path d="M6 2v4L2 13h12L10 6V2M5 2h6"/></svg>Experiments <b id="task-count">0/7</b></button>
+    <button class="tb" id="btn-model"><svg viewBox="0 0 16 16"><path d="M3 2h8l2 2v10H3zM5 7h6M5 10h6"/></svg>Model</button>
+  </div>
+
+  <p class="hint">Drag the gold bead to set |ψ⟩ · drag to orbit · scroll to zoom<br>Space play · ← → step · F figure · 1 2 3 modes</p>
+
+  <div id="toast" role="status"></div>
+  <button id="skip">Skip <kbd>Esc</kbd></button>
+
+  <section id="tasks" class="panel" aria-label="Experiments">
+    <div class="panel-head"><span>Experiments</span><button id="tasks-close" class="x" aria-label="Close">✕</button></div>
+    <ol id="task-list"></ol>
+  </section>
+
+  <section id="model" aria-label="About the model">
+    <div class="model-in panel" id="model-in"></div>
+  </section>
+
+</body>
+</html>

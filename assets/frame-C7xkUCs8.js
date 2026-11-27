@@ -1,0 +1,1 @@
+import{V as o}from"./three-DOl4dQpd.js";const a=1,r=new o(0,1.52,0);function c(t,n=new o){return n.set(t[1],t[2],t[0])}function u(t,n=1,e=new o){return e.set(t[1]*n,t[2]*n,t[0]*n).add(r)}function f(t){return[t.z,t.x,t.y]}export{r as C,a as R,u as a,f as b,c as t};
